@@ -1,5 +1,7 @@
 #!/bin/bash
 
+export INSTALL_DIR=${INSTALL_DIR:-/opt/lazerwiki}
+
 if [ $(id -u)  -ne 0 ]
 then
   echo "This script must be run as root"
@@ -25,10 +27,16 @@ then
   fi
 fi
 
+if ! command -v java
+then
+  echo "To install lazerwiki, a java jre of at least version 17 is requried"
+  exit 1
+fi
 
 
-mkdir -p /opt/lazerwiki
-mkdir -p /opt/lazerwiki/logs
+
+mkdir -p $INSTALL_DIR
+mkdir -p $INSTALL_DIR/logs
 
 adduser --no-create-home --system --group lazerwiki
 
@@ -39,14 +47,15 @@ touch /etc/authbind/byport/80
 chmod 500 /etc/authbind/byport/80
 chown lazerwiki /etc/authbind/byport/80
 
-cp -R lazerwiki.sh lazerwiki.jar lazerwiki.db lib /opt/lazerwiki
-chown -R lazerwiki:lazerwiki /opt/lazerwiki
-chmod -R 664 /opt/lazerwiki/*
-chmod -R +X /opt/lazerwiki/*
-chmod +x /opt/lazerwiki/lazerwiki.sh
-chmod 660 /opt/lazerwiki/lazerwiki.db
+cp -R lazerwiki.sh lazerwiki.jar lazerwiki.db lib $INSTALL_DIR
+chown -R lazerwiki:lazerwiki $INSTALL_DIR
+chmod -R 664 $INSTALL_DIR/*
+chmod -R +X $INSTALL_DIR/*
+chmod +x $INSTALL_DIR/lazerwiki.sh
+chmod 660 $INSTALL_DIR/lazerwiki.db
 
 ./createAdminUser.sh
+chown -R lazerwiki:lazerwiki $INSTALL_DIR/logs/*
 
 cp lazerwiki.service /etc/systemd/system/
 systemctl enable lazerwiki
