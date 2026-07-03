@@ -1,0 +1,26 @@
+# Example nginx site config for reverse-proxying to lazerwiki when it's
+# installed on an unprivileged port (see README.md).
+#
+# Copy to /etc/nginx/sites-available/lazerwiki, adjust server_name and the
+# proxy_pass port to match what you chose in install.sh, then symlink into
+# sites-enabled and reload nginx.
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name wiki.example.com;
+
+    client_max_body_size 10M;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+
+        proxy_set_header Host $host;
+        proxy_set_header Origin $scheme://$host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Server $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

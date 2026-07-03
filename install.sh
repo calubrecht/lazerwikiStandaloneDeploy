@@ -72,12 +72,11 @@ then
   fi
 fi
 
-echo "Installing lazerwiki to $INSTALL_DIR..."
-mkdir -p $INSTALL_DIR
-mkdir -p $INSTALL_DIR/logs
-
 echo "Creating lazerwiki system user..."
-adduser --no-create-home --system --group lazerwiki
+systemd-sysusers lazerwiki-sysusers.conf
+
+echo "Installing lazerwiki to $INSTALL_DIR..."
+sed -e "s|__INSTALL_DIR__|$INSTALL_DIR|g" lazerwiki-tmpfiles.conf.in | systemd-tmpfiles --create -
 
 if $NEEDS_AUTHBIND
 then

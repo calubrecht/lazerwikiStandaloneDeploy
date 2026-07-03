@@ -1,0 +1,2 @@
+d __INSTALL_DIR__       0750 lazerwiki lazerwiki -
+d __INSTALL_DIR__/logs  0750 lazerwiki lazerwiki -
