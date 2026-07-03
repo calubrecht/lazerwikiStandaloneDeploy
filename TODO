@@ -3,3 +3,11 @@ Windows setup scripts
 Linux:
   Problem: Cannot listen on 80 or 443 as non-root process, and java does not give the ability to run as root and then degrade permissions. A reverse proxy would be easiest, and could configure ssl that way, too.
   Apache? Ngnix? Someone suggested caddyserver.com
+
+Reinstall/upgrade support for install.sh:
+  install.sh is currently install-only; re-running it against an existing install is unsafe:
+    - adduser errors (harmlessly) if the lazerwiki user already exists.
+    - cp -R unconditionally overwrites lazerwiki.db, wiping existing wiki data.
+    - Copying jar/db files over a running service can corrupt/crash it (same inode overwritten in place).
+    - systemctl start is a no-op if the service is already active, so a changed port/config won't take effect without an explicit restart.
+  Needs: detect existing install, stop service before copying files, preserve/back up lazerwiki.db, guard adduser with an existence check, use restart instead of start.
